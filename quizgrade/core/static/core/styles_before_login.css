@@ -1,0 +1,128 @@
+body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+
+.card {
+    background: rgba(255, 255, 255, 0.95);
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+}
+
+
+.navbar {
+    background-color: rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(5px);
+}
+
+.navbar.bg-primary {
+    background: linear-gradient(90deg, #0d6efd 0%, #6610f2 100%);
+}
+
+.navbar.bg-primary .navbar-brand {
+    font-weight: 700;
+    color: #fff;
+}
+
+.navbar.bg-primary .nav-link,
+.navbar.bg-primary .navbar-nav .nav-link {
+    color: rgba(255,255,255,0.95);
+    margin-right: 0.35rem;
+    border-radius: 50px;
+    padding: 8px 12px;
+    transition: all 0.18s ease;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+.navbar.bg-primary .nav-link:hover {
+    background: rgba(255,255,255,0.14);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(16,24,40,0.08);
+}
+
+.navbar.bg-primary .btn {
+    color: #fff;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.14);
+}
+
+.navbar.bg-primary .btn-outline-light {
+    color: #fff;
+    border-color: rgba(255,255,255,0.35);
+}
+
+.navbar.bg-primary .btn-outline-light:hover {
+    color: #0b1220;
+    background: #fff;
+}
+
+@media (max-width: 576px) {
+    .navbar.bg-primary .nav-link { padding: 6px 8px; }
+}
+
+
+.btn {
+    border-radius: 50px;
+    padding: 10px 20px;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+
+.form-control {
+    border-radius: 10px;
+    background-color: #f8f9fa;
+    border: 1px solid #eee;
+}
+
+.card-body form .mb-3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.card-body form .mb-3>label.form-label {
+    flex: 0 0 35%;
+    text-align: left;
+    margin-bottom: 0;
+}
+
+.card-body form .mb-3>.form-control,
+.card-body form .mb-3>input,
+.card-body form .mb-3>select,
+.card-body form .mb-3>textarea {
+    flex: 1 1 60%;
+    max-width: 65%;
+    margin: 0;
+}
+
+.card-body form .mb-3 .form-text,
+.card-body form .mb-3 .text-danger {
+    flex-basis: 100%;
+    margin-top: 0.25rem;
+}
+
+@media (max-width: 576px) {
+    .card-body form .mb-3 {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .card-body form .mb-3>label.form-label,
+    .card-body form .mb-3>.form-control,
+    .card-body form .mb-3>input,
+    .card-body form .mb-3>select,
+    .card-body form .mb-3>textarea {
+        flex: 1 1 100%;
+        max-width: 100%;
+    }
+}

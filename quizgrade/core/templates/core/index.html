@@ -1,0 +1,14 @@
+{% extends 'core/base_before_login.html' %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-white rounded-3 shadow-sm text-center">
+    <div class="container-fluid py-5">
+        <h1 class="display-5 fw-bold">Welcome to QuizGrade</h1>
+        <p class="col-md-8 fs-4 mx-auto">An automatic grading system for students and teachers.</p>
+        <hr class="my-4">
+        <p>Join now to create quizzes or take tests instantly.</p>
+        <a class="btn btn-primary btn-lg" href="{% url 'register' %}">Get Started</a>
+        <a class="btn btn-outline-secondary btn-lg" href="{% url 'login' %}">Login</a>
+    </div>
+</div>
+{% endblock %}

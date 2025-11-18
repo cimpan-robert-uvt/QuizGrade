@@ -1,0 +1,51 @@
+{% extends 'core/base_after_login.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center p-3">
+            {% if user.profile_picture %}
+            <img src="{{ user.profile_picture.url }}" class="rounded-circle mx-auto d-block mb-3"
+                style="width: 150px; height: 150px; object-fit: cover;">
+            {% else %}
+            <div class="rounded-circle bg-secondary mx-auto d-block mb-3 d-flex align-items-center justify-content-center text-white"
+                style="width: 150px; height: 150px;">
+                No Image
+            </div>
+            {% endif %}
+
+            <h3>{{ user.first_name }} {{ user.last_name }}</h3>
+            <p class="text-muted">
+                {% if user.is_teacher %} 🎓 Teacher {% else %} 🎒 Student {% endif %}
+            </p>
+            <ul class="list-group list-group-flush text-start">
+                <li class="list-group-item"><strong>Email:</strong> {{ user.email }}</li>
+                <li class="list-group-item"><strong>Phone:</strong> {{ user.phone_number }}</li>
+                <li class="list-group-item"><strong>DOB:</strong> {{ user.birth_date }}</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                {% if is_teacher %}
+                <h2 class="text-primary">Teacher Dashboard</h2>
+                <p>Manage your quizzes and students here.</p>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary text-start">➕ Create New Quiz</button>
+                    <button class="btn btn-outline-primary text-start">📊 View Student Grades</button>
+                </div>
+                {% else %}
+                <h2 class="text-success">Student Dashboard</h2>
+                <p>View available quizzes and your grades.</p>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-success text-start">📝 Take a Quiz</button>
+                    <button class="btn btn-outline-success text-start">🏆 My Grade History</button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
