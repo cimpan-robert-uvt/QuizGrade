@@ -28,6 +28,8 @@ urlpatterns = [
     path("", views.index, name="index"),
     path("register/", views.register, name="register"),
     path("home/", views.home, name="home"),
+    path("create-quiz/", views.create_quiz, name="create_quiz"),
+    path("take-quiz/<int:quiz_id>/", views.take_quiz, name="take_quiz"),
     # Built-in Django Login/Logout
     path(
         "login/",

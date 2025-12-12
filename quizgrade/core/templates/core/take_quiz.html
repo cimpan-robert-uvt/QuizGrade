@@ -1,0 +1,32 @@
+{% extends 'core/base_after_login.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h3>{{ quiz.title }}</h3>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+                
+                {% for question in quiz.questions.all %}
+                <div class="mb-4">
+                    <h5 class="fw-bold">{{ forloop.counter }}. {{ question.text }}</h5>
+                    <div class="list-group mt-2">
+                        {% for choice in question.choices.all %}
+                        <label class="list-group-item">
+                            <input class="form-check-input me-1" type="radio" name="{{ question.id }}" value="{{ choice.id }}" required>
+                            {{ choice.text }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+
+                <button type="submit" class="btn btn-success btn-lg w-100 mt-3">Submit Answers</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

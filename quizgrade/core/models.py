@@ -36,3 +36,33 @@ class User(AbstractUser):
 
     def __str__(self):
         return f"{self.username} ({'Teacher' if self.is_teacher else 'Student'})"
+
+
+class Quiz(models.Model):
+    teacher = models.ForeignKey(User, on_delete=models.CASCADE, related_name="quizzes")
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class Question(models.Model):
+    quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name="questions")
+    text = models.CharField(max_length=500)
+
+
+class Choice(models.Model):
+    question = models.ForeignKey(
+        Question, on_delete=models.CASCADE, related_name="choices"
+    )
+    text = models.CharField(max_length=200)
+    is_correct = models.BooleanField(default=False)
+
+
+class QuizResult(models.Model):
+    student = models.ForeignKey(User, on_delete=models.CASCADE, related_name="results")
+    quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name="results")
+    score = models.FloatField()
+    submitted_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.student.username} - {self.quiz.title}: {self.score}%"
