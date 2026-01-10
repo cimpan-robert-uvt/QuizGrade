@@ -1,5 +1,6 @@
 body.loggedin {
-    background: linear-gradient(180deg, #f8f9fb 0%, #eef2f7 100%);
+    background: #f4f6fb;
+    min-height: 100vh;
 }
 
 .navbar-loggedin {

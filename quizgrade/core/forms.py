@@ -36,3 +36,21 @@ class SignUpForm(UserCreationForm):
         if commit:
             user.save()
         return user
+
+
+class UserUpdateForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = [
+            "first_name",
+            "last_name",
+            "email",
+            "phone_number",
+            "birth_date",
+            "profile_picture",
+        ]
+        widgets = {
+            "birth_date": forms.DateInput(
+                attrs={"type": "date", "class": "form-control"}
+            ),
+        }

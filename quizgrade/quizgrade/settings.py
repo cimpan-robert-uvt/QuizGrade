@@ -81,6 +81,7 @@ MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 
 
 # Redirects after login/logout
+LOGIN_URL = "login_expired"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "index"
 
@@ -136,3 +137,10 @@ STATIC_URL = "static/"
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Session Security Settings
+SESSION_COOKIE_AGE = 300  # 5 minutes
+SESSION_SAVE_EVERY_REQUEST = True  # Resets the clock on every activity
+SESSION_EXPIRE_AT_BROWSER_CLOSE = (
+    True  # Optional: Force logout if they close the tab/browser
+)

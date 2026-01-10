@@ -1,0 +1,94 @@
+{% extends 'core/base_after_login.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="mb-1">Review submission</h3>
+            <p class="text-muted mb-0">{{ result.student.first_name }} {{ result.student.last_name }} • {{ result.student.email }}</p>
+            <p class="text-muted mb-0">Quiz: {{ result.quiz.title }} • Submitted: {{ result.submitted_at|date:"Y-m-d H:i" }}</p>
+        </div>
+        <a href="{{ back_url }}" class="btn btn-outline-secondary">← Back</a>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4">
+            {% if not read_only %}
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-light fw-bold">Grade & feedback</div>
+                <div class="card-body">
+                    <form method="POST" class="d-grid gap-2">
+                        {% csrf_token %}
+                        <label class="form-label">Score (%)</label>
+                        <input type="number" step="0.01" min="0" max="100" name="score" class="form-control"
+                               value="{{ result.reviewed_score|default:result.score }}">
+                        <label class="form-label mt-2">Feedback</label>
+                        <textarea name="feedback" rows="4" class="form-control" placeholder="Optional feedback">{{ result.feedback }}</textarea>
+                        <div class="form-check mt-3">
+                            <input type="checkbox" name="passed" class="form-check-input" id="passedCheckbox"
+                                   {% if result.passed %}checked{% endif %}>
+                            <label class="form-check-label" for="passedCheckbox">
+                                ✓ Passed
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-3">Save review</button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+            <div class="card shadow-sm">
+                <div class="card-header bg-light fw-bold">Scores</div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Auto score:</strong> {{ result.score|floatformat:2 }}%</p>
+                    <p class="mb-1"><strong>Reviewed score:</strong> {% if result.reviewed_score is not None %}{{ result.reviewed_score|floatformat:2 }}%{% else %}<span class="text-muted">Not set</span>{% endif %}</p>
+                    <p class="mb-1"><strong>Grade:</strong> {{ result.grade|floatformat:2 }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light fw-bold">Answers</div>
+                <div class="card-body">
+                    {% for answer in answers %}
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-1">{{ forloop.counter }}. {{ answer.question.text }}</h6>
+                        <p class="text-muted small mb-2">Type: {{ answer.question.get_question_type_display }}</p>
+                        {% if answer.type == "text" %}
+                            <div class="border rounded p-2 bg-light">{{ answer.answer_text|default:"(no answer)" }}</div>
+                            {% if answer.is_correct %}
+                                <span class="badge bg-success mt-1">Keyword match</span>
+                            {% endif %}
+                            {% if answer.question.tags and not read_only %}
+                                <div class="text-muted small mt-1">Keywords: {{ answer.question.tags }}</div>
+                            {% endif %}
+                        {% else %}
+                            <div class="list-group">
+                                {% for choice in answer.choices %}
+                                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>{{ choice.text }}</span>
+                                        <div>
+                                            {% if choice.is_correct %}<span class="badge bg-success me-2">correct</span>{% endif %}
+                                            {% if choice.selected %}
+                                                <span class="badge bg-primary">selected</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            {% if answer.is_correct %}
+                                <span class="badge bg-success mt-1">answered correctly</span>
+                            {% else %}
+                                <span class="badge bg-danger mt-1">answered incorrectly</span>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                        <p class="text-muted">No answers found.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

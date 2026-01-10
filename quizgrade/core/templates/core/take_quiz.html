@@ -7,24 +7,47 @@
             <h3>{{ quiz.title }}</h3>
         </div>
         <div class="card-body">
+            {% if not allow_take %}
+                <div class="alert alert-warning mb-3">
+                    This quiz is currently hidden by the teacher. You can review its content but cannot submit answers yet.
+                </div>
+            {% endif %}
             <form method="POST">
                 {% csrf_token %}
                 
                 {% for question in quiz.questions.all %}
                 <div class="mb-4">
                     <h5 class="fw-bold">{{ forloop.counter }}. {{ question.text }}</h5>
-                    <div class="list-group mt-2">
-                        {% for choice in question.choices.all %}
-                        <label class="list-group-item">
-                            <input class="form-check-input me-1" type="radio" name="{{ question.id }}" value="{{ choice.id }}" required>
-                            {{ choice.text }}
-                        </label>
-                        {% endfor %}
-                    </div>
+                    
+                    {% if question.question_type == "text" %}
+                        <!-- Text Answer Question -->
+                        <textarea 
+                            name="answer_{{ question.id }}" 
+                            class="form-control" 
+                            rows="4" 
+                            placeholder="Enter your answer here..."
+                            {% if not allow_take %}disabled{% else %}required{% endif %}></textarea>
+                    {% else %}
+                        <!-- Multiple Choice / Single Choice Questions -->
+                        <div class="list-group mt-2">
+                            {% for choice in question.choices.all %}
+                            <label class="list-group-item">
+                                <input 
+                                    class="form-check-input me-1" 
+                                    type="{% if question.question_type == 'multiple' %}checkbox{% else %}radio{% endif %}" 
+                                    name="answer_{{ question.id }}" 
+                                    value="{{ choice.id }}" 
+                                    {% if question.question_type != 'multiple' and allow_take %}required{% endif %}
+                                    {% if not allow_take %}disabled{% endif %}>
+                                {{ choice.text }}
+                            </label>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
                 </div>
                 {% endfor %}
 
-                <button type="submit" class="btn btn-success btn-lg w-100 mt-3">Submit Answers</button>
+                <button type="submit" class="btn btn-success btn-lg w-100 mt-3" {% if not allow_take %}disabled{% endif %}>Submit Answers</button>
             </form>
         </div>
     </div>

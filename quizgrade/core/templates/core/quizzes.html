@@ -1,0 +1,57 @@
+{% extends 'core/base_after_login.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>{% if is_teacher %}Created quizzes{% else %}Available quizzes{% endif %}</h2>
+    {% if is_teacher %}
+    <a href="{% url 'create_quiz' %}" class="btn btn-primary">➕ Create new quiz</a>
+    {% endif %}
+</div>
+
+<div class="row">
+    {% for quiz in quizzes %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ quiz.title }}</h5>
+                <p class="card-text text-muted small">
+                    Created by: {{ quiz.teacher.first_name }} {{ quiz.teacher.last_name }}<br>
+                    Questions: {{ quiz.questions.count }}<br>
+                    Code: <code>{{ quiz.code }}</code>
+                </p>
+            </div>
+            <div class="card-footer bg-white border-top-0">
+                {% if is_teacher %}
+                <a href="{% url 'quiz_detail' quiz.id %}" class="btn btn-outline-secondary btn-sm">👁️ View</a>
+                {% if quiz.results.count %}
+                <button class="btn btn-outline-secondary btn-sm" disabled>✏️ Edit</button>
+                {% else %}
+                <a href="{% url 'edit_quiz' quiz.id %}" class="btn btn-warning btn-sm">✏️ Edit</a>
+                {% endif %}
+                {% else %}
+                {% if quiz.student_result_id %}
+                <a href="{% url 'view_submission' quiz.student_result_id %}" class="btn btn-outline-secondary w-100">View submission</a>
+                {% elif not quiz.is_published %}
+                <button class="btn btn-outline-secondary w-100" disabled>Hidden by teacher</button>
+                {% else %}
+                <a href="{% url 'take_quiz' quiz.id %}" class="btn btn-success w-100">Start quiz</a>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="col-12">
+            <div class="alert alert-info">
+                {% if is_teacher %}
+                    No quizzes created yet.
+                {% else %}
+                    No quizzes linked yet. <a href="{% url 'link_quiz' %}" class="alert-link">Link a quiz</a> using a code.
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

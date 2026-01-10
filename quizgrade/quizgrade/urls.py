@@ -27,15 +27,41 @@ urlpatterns = [
     # Custom Views
     path("", views.index, name="index"),
     path("register/", views.register, name="register"),
+    path("profile/", views.profile, name="profile"),
+    path("profile/delete/", views.delete_account, name="delete_account"),
     path("home/", views.home, name="home"),
     path("create-quiz/", views.create_quiz, name="create_quiz"),
-    path("take-quiz/<int:quiz_id>/", views.take_quiz, name="take_quiz"),
-    # Built-in Django Login/Logout
+    path("edit-quiz/<int:quiz_id>/", views.edit_quiz, name="edit_quiz"),
+    path("quiz/<int:quiz_id>/", views.quiz_detail, name="quiz_detail"),
     path(
-        "login/",
-        auth_views.LoginView.as_view(template_name="core/login.html"),
-        name="login",
+        "quiz/<int:quiz_id>/toggle-visibility/",
+        views.toggle_quiz_visibility,
+        name="toggle_quiz_visibility",
     ),
+    path(
+        "quiz/<int:quiz_id>/submissions/",
+        views.quiz_submissions,
+        name="quiz_submissions",
+    ),
+    path(
+        "submission/<int:result_id>/review/",
+        views.review_submission,
+        name="review_submission",
+    ),
+    path(
+        "submission/<int:result_id>/",
+        views.view_submission,
+        name="view_submission",
+    ),
+    path("submissions/", views.all_submissions, name="all_submissions"),
+    path("quiz/<int:quiz_id>/delete/", views.delete_quiz, name="delete_quiz"),
+    path("quizzes/", views.quizzes, name="quizzes"),
+    path("take-quiz/<int:quiz_id>/", views.take_quiz, name="take_quiz"),
+    path("grades/", views.grades, name="grades"),
+    # Built-in Django Login/Logout
+    path("link-quiz/", views.link_quiz, name="link_quiz"),
+    path("login/", views.custom_login, name="login"),
+    path("login-expired/", views.login_expired_redirect, name="login_expired"),
     path("logout/", auth_views.LogoutView.as_view(next_page="index"), name="logout"),
 ]
 

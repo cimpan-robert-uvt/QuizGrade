@@ -1,0 +1,37 @@
+{% extends 'core/base_after_login.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="mb-0">⚠️ Delete quiz</h3>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title mb-3">{{ quiz.title }}</h5>
+                    
+                    <div class="alert alert-warning">
+                        <strong>Warning!</strong> This action cannot be undone.
+                    </div>
+
+                    <p class="text-muted mb-4">
+                        Are you sure you want to permanently delete this quiz? This will:
+                    </p>
+                    <ul class="text-muted mb-4">
+                        <li>Remove all {{ quiz.questions.count }} question(s)</li>
+                        <li>Remove all answer choices</li>
+                        <li>Delete any student results associated with this quiz</li>
+                    </ul>
+
+                    <form method="POST" class="d-grid gap-2">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-lg">🗑️ Yes, delete this quiz</button>
+                        <a href="{% url 'quiz_detail' quiz.id %}" class="btn btn-outline-secondary">← Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

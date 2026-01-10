@@ -1,0 +1,75 @@
+{% extends 'core/base_after_login.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'core/CSS/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <div class="card shadow text-center p-4">
+            {% if user.profile_picture %}
+            <img src="{{ user.profile_picture.url }}" class="rounded-circle mx-auto d-block mb-3"
+                style="width: 150px; height: 150px; object-fit: cover;">
+            {% else %}
+            <div class="rounded-circle bg-secondary mx-auto d-block mb-3 d-flex align-items-center justify-content-center text-white"
+                style="width: 150px; height: 150px; font-size: 2rem;">
+                {{ user.first_name|first }}{{ user.last_name|first }}
+            </div>
+            {% endif %}
+            <h4>{{ user.first_name }} {{ user.last_name }}</h4>
+            <p class="text-muted">{{ user.email }}</p>
+            <p class="text-muted">
+                {% if user.is_teacher %} 🎓 Teacher {% else %} 🎒 Student {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Edit profile</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data" class="profile-form">
+                    {% csrf_token %}
+                    <div class="row">
+                        {% for field in form %}
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label small fw-bold">{{ field.label }}</label>
+
+                            {% if field.name == 'profile_picture' %}
+                            <div class="card p-2 border-0 bg-light">
+                                {% if field.value %}
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="{{ field.name }}-clear" id="{{ field.name }}-clear_id"
+                                        class="form-check-input">
+                                    <label for="{{ field.name }}-clear_id" class="form-check-label text-danger small">
+                                        Clear current picture
+                                    </label>
+                                </div>
+                                {% endif %}
+                                <input type="{{ field.field.widget.input_type }}" name="{{ field.name }}"
+                                    class="form-control" {% if field.field.required %}required{% endif %}>
+                            </div>
+                            {% else %}
+                            {{ field }}
+                            {% endif %}
+
+                            {% if field.errors %}
+                            <div class="text-danger small">{{ field.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="d-flex flex-column flex-sm-row gap-2 mt-3">
+                        <button type="submit" class="btn btn-success">Save changes</button>
+                        <a href="{% url 'delete_account' %}" class="btn btn-outline-danger">Delete account</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

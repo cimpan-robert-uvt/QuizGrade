@@ -1,64 +1,43 @@
 {% extends 'core/base_after_login.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'core/CSS/create_quiz.css' %}">
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'core/JS/create_quiz.js' %}"></script>
+{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <h2>Create New Quiz</h2>
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>{{ page_title|default:"Create new quiz" }}</h2>
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+
     <form id="quizForm" method="POST">
         {% csrf_token %}
-        <div class="mb-3">
-            <label class="form-label">Quiz Title</label>
-            <input type="text" name="title" class="form-control" required>
+        
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <label class="form-label fw-bold">Quiz title</label>
+                <input type="text" name="title" class="form-control form-control-lg" placeholder="e.g. Introduction to physics" required>
+            </div>
         </div>
         
         <div id="questions-container">
             </div>
 
-        <button type="button" class="btn btn-secondary mt-3" id="addQuestionBtn">+ Add Question</button>
-        <button type="submit" class="btn btn-primary mt-3">Save Quiz</button>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-secondary" id="addQuestionBtn">+ Add question</button>
+            <button type="submit" class="btn btn-primary px-4">Save quiz</button>
+        </div>
     </form>
 </div>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const container = document.getElementById('questions-container');
-        const addBtn = document.getElementById('addQuestionBtn');
-        let questionCount = 0;
-
-        // Dynamic functionality to add questions
-        addBtn.addEventListener('click', function() {
-            questionCount++;
-            const questionDiv = document.createElement('div');
-            questionDiv.classList.add('card', 'p-3', 'mb-3', 'mt-3');
-            questionDiv.innerHTML = `
-                <h5>Question ${questionCount}</h5>
-                <input type="text" name="question_${questionCount}" class="form-control mb-2" placeholder="Enter question text" required>
-                <div class="ms-3">
-                    <label>Choices (mark correct one):</label>
-                    <div class="input-group mb-2">
-                        <div class="input-group-text">
-                            <input class="form-check-input mt-0" type="radio" name="correct_${questionCount}" value="1" required>
-                        </div>
-                        <input type="text" name="q${questionCount}_choice1" class="form-control" placeholder="Choice 1" required>
-                    </div>
-                    <div class="input-group mb-2">
-                        <div class="input-group-text">
-                            <input class="form-check-input mt-0" type="radio" name="correct_${questionCount}" value="2" required>
-                        </div>
-                        <input type="text" name="q${questionCount}_choice2" class="form-control" placeholder="Choice 2" required>
-                    </div>
-                </div>
-                <button type="button" class="btn btn-danger btn-sm w-25 mt-2" onclick="this.parentElement.remove()">Remove Question</button>
-            `;
-            container.appendChild(questionDiv);
-        });
-
-        // Validation on submit to ensure at least one question exists
-        document.getElementById('quizForm').addEventListener('submit', function(e) {
-            if (questionCount === 0) {
-                e.preventDefault();
-                alert("You must add at least one question!");
-            }
-        });
-    });
+<script id="quiz-data" type="application/json">
+    {{ quiz_json|default:"null"|safe }}
 </script>
+
 {% endblock %}

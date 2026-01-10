@@ -1,0 +1,42 @@
+{% extends 'core/base_after_login.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">Link a quiz</h3>
+                </div>
+                <div class="card-body">
+                    {% if success_message %}
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        {{ success_message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endif %}
+
+                    {% if error_message %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        {{ error_message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" class="d-grid gap-3">
+                        {% csrf_token %}
+                        <div>
+                            <label for="codeInput" class="form-label">Quiz code:</label>
+                            <input type="text" id="codeInput" name="code" class="form-control form-control-lg" 
+                                   placeholder="Enter the 9-character code" autofocus required>
+                            <small class="text-muted d-block mt-2">Ask your teacher for the quiz code to link it to your account.</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg">Link quiz</button>
+                        <a href="{% url 'home' %}" class="btn btn-outline-secondary">Back to dashboard</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

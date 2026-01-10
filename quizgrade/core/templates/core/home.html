@@ -9,8 +9,8 @@
                 style="width: 150px; height: 150px; object-fit: cover;">
             {% else %}
             <div class="rounded-circle bg-secondary mx-auto d-block mb-3 d-flex align-items-center justify-content-center text-white"
-                style="width: 150px; height: 150px;">
-                No Image
+                style="width: 150px; height: 150px; font-size: 2rem;">
+                {{ user.first_name|first }}{{ user.last_name|first }}
             </div>
             {% endif %}
 
@@ -30,17 +30,29 @@
         <div class="card shadow-sm">
             <div class="card-body">
                 {% if is_teacher %}
-                    <h2 class="text-primary">Teacher Dashboard</h2>
-                    <p>Manage your quizzes here.</p>
+                    <h2 class="text-primary">Teacher dashboard</h2>
                     <div class="d-grid gap-2 mb-4">
-                        <a href="{% url 'create_quiz' %}" class="btn btn-primary text-start">➕ Create New Quiz</a>
+                        <a href="{% url 'create_quiz' %}" class="btn btn-primary text-start">➕ Create new quiz</a>
+                        <a href="{% url 'all_submissions' %}" class="btn btn-outline-info text-start">
+                            📄 Submissions
+                            {% if pending_count %}
+                                <span class="badge bg-info ms-2">{{ pending_count }} pending</span>
+                            {% endif %}
+                        </a>
                     </div>
                     
-                    <h4>My Quizzes</h4>
+                    <h4>My quizzes</h4>
                     <ul class="list-group">
                         {% for quiz in quizzes %}
                         <li class="list-group-item d-flex justify-content-between align-items-center">
-                            {{ quiz.title }}
+                            <div class="flex-grow-1">
+                                <a href="{% url 'quiz_detail' quiz.id %}" class="text-decoration-none">{{ quiz.title }}</a>
+                                {% if quiz.is_published %}
+                                    <span class="badge bg-success ms-2">published</span>
+                                {% else %}
+                                    <span class="badge bg-danger ms-2">hidden</span>
+                                {% endif %}
+                            </div>
                             <span class="badge bg-primary rounded-pill">{{ quiz.questions.count }} questions</span>
                         </li>
                         {% empty %}
@@ -49,28 +61,51 @@
                     </ul>
 
                 {% else %}
-                    <h2 class="text-success">Student Dashboard</h2>
+                    <h2 class="text-success">Student dashboard</h2>
                     
-                    <h4 class="mt-4">Available Quizzes</h4>
+                    <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+                        <h4 class="mb-0">Available quizzes</h4>
+                        <a href="{% url 'link_quiz' %}" class="btn btn-sm btn-primary">Link a quiz</a>
+                    </div>
                     <div class="list-group mb-4">
                         {% for quiz in quizzes %}
-                        <a href="{% url 'take_quiz' quiz.id %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                            {{ quiz.title }}
-                            <button class="btn btn-sm btn-success">Start Quiz</button>
-                        </a>
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ quiz.title }}</strong>
+                                    <div class="text-muted small">Code: <code>{{ quiz.code }}</code></div>
+                                </div>
+                                <div class="d-flex gap-2 align-items-center">
+                                    {% if quiz.student_result_id %}
+                                        <a href="{% url 'view_submission' quiz.student_result_id %}" class="btn btn-sm btn-outline-secondary">View submission</a>
+                                    {% elif not quiz.is_published %}
+                                        <button class="btn btn-sm btn-outline-secondary" disabled>Hidden by teacher</button>
+                                    {% else %}
+                                        <a href="{% url 'take_quiz' quiz.id %}" class="btn btn-sm btn-success">Start quiz</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
                         {% empty %}
                         <p class="text-muted">No quizzes available.</p>
                         {% endfor %}
                     </div>
 
-                    <h4>My Grade History</h4>
+                    <h4>My grade history</h4>
                     <ul class="list-group">
                         {% for result in results %}
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             {{ result.quiz.title }}
-                            <span class="badge {% if result.score >= 50 %}bg-success{% else %}bg-danger{% endif %} rounded-pill">
-                                {{ result.score|default:0|floatformat:1 }}%
-                            </span>
+                            <div class="d-flex gap-2">
+                                <span class="badge bg-secondary rounded-pill">
+                                    Auto: {{ result.score|floatformat:1 }}%
+                                </span>
+                                {% if result.reviewed_score is not None %}
+                                <span class="badge {% if result.passed %}bg-success{% else %}bg-danger{% endif %} rounded-pill">
+                                    Grade: {{ result.grade|floatformat:2 }}
+                                </span>
+                                {% endif %}
+                            </div>
                         </li>
                         {% empty %}
                         <p class="text-muted">No grades yet.</p>

@@ -1,0 +1,144 @@
+{% extends 'core/base_after_login.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    {% if quiz.results.count %}
+    <div class="alert alert-warning d-flex align-items-center" role="alert">
+        <div>Submissions exist for this quiz. Editing is locked.</div>
+    </div>
+    {% endif %}
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-1">
+                                {{ quiz.title }}
+                                {% if quiz.is_published %}
+                                    <span class="badge bg-success ms-2">published</span>
+                                {% else %}
+                                    <span class="badge bg-danger ms-2">hidden</span>
+                                {% endif %}
+                            </h3>
+                            {% if quiz.description %}
+                                <p class="mb-0 text-light">{{ quiz.description }}</p>
+                            {% endif %}
+                            <p class="mb-0 text-light small mt-2">Code: <code style="background: rgba(255, 255, 255, 0.2); padding: 2px 6px; border-radius: 3px; color: rgb(255, 255, 255);">{{ quiz.code }}</code></p>
+                        </div>
+                        <div>
+                            {% if not quiz.results.count %}
+                            <a href="{% url 'edit_quiz' quiz.id %}" class="btn btn-warning btn-sm">✏️ Edit</a>
+                            {% else %}
+                            <button class="btn btn-outline-light btn-sm" disabled>✏️ Edit</button>
+                            {% endif %}
+                            <a href="{% url 'home' %}" class="btn btn-outline-light btn-sm">← Back</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if questions %}
+                        <div class="mb-3">
+                            <span class="badge bg-info">{{ questions.count }} Question{{ questions.count|pluralize }}</span>
+                        </div>
+
+                        {% for question in questions %}
+                        <div class="card mb-4 border-start border-primary border-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h5 class="card-title">{{ forloop.counter }}. {{ question.text }}</h5>
+                                        <p class="text-muted small mb-3">
+                                            <strong>Type:</strong> 
+                                            {% if question.question_type == "single" %}
+                                                Single choice
+                                            {% elif question.question_type == "multiple" %}
+                                                Multiple choice
+                                            {% else %}
+                                                Text answer
+                                            {% endif %}
+                                        </p>
+                                        {% if question.tags %}
+                                            <p class="text-muted small mb-3">
+                                                <strong>Tags:</strong> {{ question.tags }}
+                                            </p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                {% if question.question_type != "text" %}
+                                    <div class="mt-3">
+                                        <strong>Answer choices:</strong>
+                                        <ul class="list-group mt-2">
+                                            {% for choice in question.choices.all %}
+                                            <li class="list-group-item {% if choice.is_correct %}list-group-item-success{% endif %}">
+                                                <div class="d-flex align-items-center">
+                                                    {% if choice.is_correct %}
+                                                        <span class="badge bg-success me-2">✓</span>
+                                                    {% endif %}
+                                                    <span>{{ choice.text }}</span>
+                                                </div>
+                                            </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                {% else %}
+                                    <div class="mt-3">
+                                        <p class="text-muted small">This is a text-based question. Students will provide their own answer.</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Quiz summary</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <strong>Total questions:</strong>
+                            <span class="badge bg-primary">{{ questions.count }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <strong>Created:</strong>
+                            <span>{{ quiz.created_at|date:"M d, Y" }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <strong>Total submissions:</strong>
+                            <span class="badge bg-info">{{ quiz.results.count }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Actions</h5>
+                </div>
+                <div class="card-body d-grid gap-2">
+                    {% if not quiz.results.count %}
+                    <a href="{% url 'edit_quiz' quiz.id %}" class="btn btn-warning">✏️ Edit quiz</a>
+                    {% else %}
+                    <button class="btn btn-outline-secondary" disabled>✏️ Edit</button>
+                    {% endif %}
+                    <a href="{% url 'quiz_submissions' quiz.id %}" class="btn btn-info text-white">📄 View submissions</a>
+                    {% if quiz.is_published %}
+                        <a href="{% url 'toggle_quiz_visibility' quiz.id %}" class="btn btn-outline-danger">🔒 Hide from students</a>
+                    {% else %}
+                        <a href="{% url 'toggle_quiz_visibility' quiz.id %}" class="btn btn-outline-success">🔓 Show to students</a>
+                    {% endif %}
+                    <a href="{% url 'delete_quiz' quiz.id %}" class="btn btn-danger">🗑️ Delete quiz</a>
+                    <a href="{% url 'home' %}" class="btn btn-outline-secondary">← Back to dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
